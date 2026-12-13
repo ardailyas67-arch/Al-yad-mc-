@@ -3,309 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Aslan Anime Asistan - Re:Zero Modu</title>
+<title>Aslan OS - Re:Zero</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  :root {
+    --bg: radial-gradient(circle at 50% 15%, #2b184a 0%, #150c26 50%, #090512 100%);
+    --neon: #c084fc;
+    --soft: rgba(192, 132, 252, 0.25);
+    --glow: rgba(192, 132, 252, 0.45);
+    --glass: rgba(26, 16, 46, 0.8);
+    --text: #f3e8ff;
   }
-
+  body.night { filter: brightness(0.7); }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
   body {
-    background: linear-gradient(135deg, #12081d 0%, #2d1247 50%, #1a0b2e 100%);
-    color: #fff;
-    height: 100vh;
+    background: var(--bg);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    transition: background 0.5s ease;
-  }
-
-  /* Üst Bilgi Çubuğu */
-  .top-bar {
-    display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: 10px 15px;
-    background: rgba(0, 0, 0, 0.45);
-    border-bottom: 1px solid rgba(184, 107, 255, 0.3);
-    font-size: 13px;
-  }
-
-  .badge {
-    background: rgba(184, 107, 255, 0.25);
-    border: 1px solid #b86bff;
-    padding: 3px 8px;
-    border-radius: 12px;
-    font-weight: bold;
-  }
-
-  /* Karakter ve Düşünce Balonu Alanı */
-  .character-area {
-    padding: 15px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .witch-avatar {
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #ffffff 0%, #c084fc 100%);
-    border: 2px solid #e9d5ff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    box-shadow: 0 0 15px rgba(192, 132, 252, 0.6);
-    flex-shrink: 0;
-  }
-
-  .thought-bubble {
-    background: #ffffff;
-    color: #1a0b2e;
-    padding: 10px 14px;
-    border-radius: 16px;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.4;
-    position: relative;
-    flex: 1;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  }
-
-  /* Sohbet Geçmişi */
-  .chat-box {
-    flex: 1;
     padding: 12px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    gap: 10px;
+    user-select: none;
   }
-
-  .msg {
-    max-width: 82%;
-    padding: 8px 12px;
-    border-radius: 14px;
-    font-size: 13px;
-    line-height: 1.4;
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 4px; }
+  .brand { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; text-shadow: 0 0 10px var(--glow); }
+  .clock { color: #d8b4fe; font-weight: 400; margin-left: 4px; }
+  .shield {
+    background: rgba(20, 50, 35, 0.8); border: 1px solid rgba(74, 222, 128, 0.5);
+    color: #4ade80; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer;
   }
-
-  .msg.bot {
-    background: rgba(168, 85, 247, 0.25);
-    border: 1px solid rgba(168, 85, 247, 0.4);
-    align-self: flex-start;
+  .hero { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 56px; height: 56px; min-width: 56px; border-radius: 50%;
+    border: 2px solid var(--neon); box-shadow: 0 0 14px var(--glow);
+    background: linear-gradient(135deg, #f3e8ff, #7e22ce);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; cursor: pointer; overflow: hidden;
   }
-
-  .msg.user {
-    background: #7e22ce;
-    align-self: flex-end;
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .bubble {
+    flex: 1; background: var(--glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--neon); border-radius: 16px;
+    padding: 10px 13px; font-size: 13px; line-height: 1.4;
+    max-height: 120px; overflow-y: auto;
   }
-
-  /* 5x4 (20 Tuşlu) Re:Zero Kontrol Paneli */
-  .control-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    padding: 10px;
-    background: rgba(15, 8, 25, 0.85);
-    border-top: 1px solid rgba(184, 107, 255, 0.3);
+  .ask-row { display: flex; gap: 6px; }
+  .ask-row input {
+    flex: 1; background: rgba(15, 9, 28, 0.9); border: 1px solid var(--soft);
+    border-radius: 12px; padding: 9px 12px; color: #fff; font-size: 13px; outline: none;
   }
-
-  .grid-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(192, 132, 252, 0.25);
-    color: #fff;
-    padding: 8px 2px;
-    border-radius: 10px;
-    font-size: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    cursor: pointer;
+  .btn-main {
+    background: var(--neon); color: #090512; font-weight: 800;
+    border: none; border-radius: 12px; padding: 8px 14px; font-size: 13px; cursor: pointer;
   }
-
-  .grid-btn:active {
-    background: #9333ea;
-    transform: scale(0.95);
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; flex: 1; align-content: center; }
+  .tile {
+    background: var(--glass); border: 1px solid rgba(192, 132, 252, 0.4);
+    border-radius: 14px; aspect-ratio: 1 / 1.08;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 4px 2px; cursor: pointer;
   }
-
-  .grid-btn span.icon {
-    font-size: 16px;
+  .tile:active { transform: scale(0.92); border-color: #fff; box-shadow: 0 0 14px var(--neon); }
+  .ico { font-size: 20px; }
+  .lbl { font-size: 10px; color: #e9d5ff; text-align: center; line-height: 1.1; }
+  @media (orientation: landscape) {
+    body { flex-direction: row; flex-wrap: wrap; padding: 8px 14px; }
+    .top { width: 100%; }
+    .left { width: 42%; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding-right: 10px; }
+    .grid { width: 58%; gap: 6px; }
+    .tile { aspect-ratio: auto; padding: 8px 2px; }
   }
-
-  /* Mesaj Yazma Alanı */
-  .input-area {
-    display: flex;
-    padding: 8px 10px;
-    gap: 8px;
-    background: #0d0617;
+  @media (orientation: portrait) { .left { display: flex; flex-direction: column; gap: 8px; } }
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(5, 2, 12, 0.9);
+    z-index: 99; align-items: center; justify-content: center; padding: 16px;
   }
-
-  .input-area input {
-    flex: 1;
-    padding: 10px 12px;
-    border-radius: 20px;
-    border: 1px solid #6b21a8;
-    background: #1a0d2e;
-    color: #fff;
-    font-size: 13px;
-    outline: none;
+  .card {
+    background: #170d2b; border: 1px solid var(--neon); border-radius: 18px;
+    padding: 16px; width: 100%; max-width: 350px; display: flex; flex-direction: column; gap: 10px;
   }
-
-  .input-area button {
-    background: #9333ea;
-    color: #fff;
-    border: none;
-    padding: 0 16px;
-    border-radius: 20px;
-    font-weight: bold;
-    cursor: pointer;
+  .card h3 { font-size: 15px; display: flex; justify-content: space-between; }
+  .card input, .card textarea {
+    width: 100%; background: #0b0514; border: 1px solid var(--soft);
+    color: #fff; padding: 9px; border-radius: 10px; font-size: 13px; outline: none;
+  }
+  .btn-sec {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--soft);
+    padding: 8px 12px; border-radius: 10px; font-size: 12px; cursor: pointer;
   }
 </style>
 </head>
 <body>
 
-  <!-- Üst Çubuk -->
-  <div class="top-bar">
-    <span>🦋 <b>Re:Zero Modu</b></span>
-    <span class="badge">💎 Kredi: <span id="creditCount">100</span></span>
+<div class="top">
+  <div class="brand">🦋 Aslan OS <span class="clock" id="clk">13:11</span></div>
+  <div class="shield" id="shld" onclick="togShield()">🛡️ Reklam Kalkanı: Aktif</div>
+</div>
+
+<div class="left">
+  <div class="hero">
+    <div class="avatar" id="avt" onclick="showM('mApi')">🦋</div>
+    <div class="bubble" id="msg">Bilgi arayışın hiç bitmiyor... En alttaki <b>Sistem</b> butonuna veya kelebeğe (🦋) dokunup API anahtarını gir!</div>
   </div>
-
-  <!-- Cadı Karakter ve Düşünce Balonu -->
-  <div class="character-area">
-    <div class="witch-avatar" id="witchIcon">🦋</div>
-    <div class="thought-bubble" id="thoughtBubble">
-      "Açgözlülük Cadısı Echidna huzurunda... Çay partime hoş geldin. Bugün hangi bilgiyi arzuluyorsun?"
-    </div>
+  <div class="ask-row">
+    <input type="text" id="inp" placeholder="Aslan Asistan'a sor..." onkeydown="if(event.key==='Enter') runAI()">
+    <button class="btn-main" onclick="runAI()">Sor</button>
   </div>
+</div>
 
-  <!-- Sohbet Alanı -->
-  <div class="chat-box" id="chatBox">
-    <div class="msg bot">🦋 Sistem hazır. Aşağıdaki 5x4 Re:Zero tuşlarını kullanabilir veya bana doğrudan yazabilirsin.</div>
-  </div>
+<div class="grid">
+  <div class="tile" onclick="showM('mTr')"><span class="ico">🌐</span><span class="lbl">İç Çeviri</span></div>
+  <div class="tile" onclick="showM('mSr')"><span class="ico">🔍</span><span class="lbl">Temiz Arama</span></div>
+  <div class="tile" onclick="openRehber()"><span class="ico">📒</span><span class="lbl">Rehberim</span></div>
+  <div class="tile" onclick="showM('mMs')"><span class="ico">💬</span><span class="lbl">Hızlı Mesaj</span></div>
+  <div class="tile" onclick="showM('mBg')"><span class="ico">🎨</span><span class="lbl">Arka Plan</span></div>
 
-  <!-- 5x4 (20 Tuşlu) Kontrol Paneli -->
-  <div class="control-grid">
-    <!-- Satır 1: Cadılar -->
-    <button class="grid-btn" onclick="selectWitch('echidna')"><span class="icon">🦋</span>Echidna</button>
-    <button class="grid-btn" onclick="selectWitch('satella')"><span class="icon">🖤</span>Satella</button>
-    <button class="grid-btn" onclick="selectWitch('minerva')"><span class="icon">👊</span>Minerva</button>
-    <button class="grid-btn" onclick="selectWitch('sekhmet')"><span class="icon">💤</span>Sekhmet</button>
-    <button class="grid-btn" onclick="selectWitch('typhon')"><span class="icon">⚖️</span>Typhon</button>
+  <div class="tile" onclick="showM('mTl')"><span class="ico">📞</span><span class="lbl">Tuş Takımı</span></div>
+  <div class="tile" onclick="openGunluk()"><span class="ico">📖</span><span class="lbl">Cadı Günlüğü</span></div>
+  <div class="tile" onclick="showM('mHs')"><span class="ico">🧮</span><span class="lbl">Hesapla</span></div>
+  <div class="tile" onclick="togFull()"><span class="ico">⛶</span><span class="lbl">Tam Ekran</span></div>
+  <div class="tile" onclick="togShield()"><span class="ico">🛡️</span><span class="lbl">Reklam Kalkan</span></div>
 
-    <!-- Satır 2: Karakterler & Modlar -->
-    <button class="grid-btn" onclick="selectWitch('rem')"><span class="icon">❄️</span>Rem</button>
-    <button class="grid-btn" onclick="selectWitch('emilia')"><span class="icon">🔮</span>Emilia</button>
-    <button class="grid-btn" onclick="changeBg('rezero')"><span class="icon">🌌</span>Re:Zero BG</button>
-    <button class="grid-btn" onclick="changeBg('akame')"><span class="icon">⚔️</span>Akame BG</button>
-    <button class="grid-btn" onclick="teaParty()"><span class="icon">🍵</span>Çay Partisi</button>
+  <div class="tile" onclick="runAI('Echidna olarak bana ilginç ve şaşırtıcı bir bilgi ver.')"><span class="ico">☕</span><span class="lbl">Echidna Çayı</span></div>
+  <div class="tile" onclick="runAI('Tek cümlelik keskin bir motivasyon sözü söyle.')"><span class="ico">🗡️</span><span class="lbl">Murasame</span></div>
+  <div class="tile" onclick="runAI('Beatrice gibi sanırım diyerek kısa bir tavsiye ver.')"><span class="ico">📚</span><span class="lbl">Beatrice</span></div>
+  <div class="tile" onclick="okuPano()"><span class="ico">📋</span><span class="lbl">Pano Oku</span></div>
+  <div class="tile" onclick="sayac()"><span class="ico">⏱️</span><span class="lbl">Odak Sayaç</span></div>
 
-    <!-- Satır 3: Hızlı Araçlar -->
-    <button class="grid-btn" onclick="window.open('https://wa.me', '_blank')"><span class="icon">💬</span>WhatsApp</button>
-    <button class="grid-btn" onclick="window.open('https://google.com', '_blank')"><span class="icon">🌐</span>Çeviri</button>
-    <button class="grid-btn" onclick="window.open('https://character.ai', '_blank')"><span class="icon">🎭</span>Char.AI</button>
-    <button class="grid-btn" onclick="window.open('https://youtube.com', '_blank')"><span class="icon">▶️</span>YouTube</button>
-    <button class="grid-btn" onclick="window.open('https://google.com', '_blank')"><span class="icon">🔍</span>Google</button>
+  <div class="tile" onclick="sesli()"><span class="ico">🎙️</span><span class="lbl">Sesli Not</span></div>
+  <div class="tile" onclick="showM('mLn')"><span class="ico">🔗</span><span class="lbl">Bağlantı</span></div>
+  <div class="tile" onclick="document.body.classList.toggle('night')"><span class="ico">🌙</span><span class="lbl">Gece Modu</span></div>
+  <div class="tile" onclick="showM('mApi')"><span class="ico">⚙️</span><span class="lbl">Sistem</span></div>
+  <div class="tile" onclick="location.reload()"><span class="ico">🔄</span><span class="lbl">Yenile</span></div>
+</div>
 
-    <!-- Satır 4: Sistem -->
-    <button class="grid-btn" onclick="returnByDeath()"><span class="icon">💀</span>Ölerek Dön</button>
-    <button class="grid-btn" onclick="addCredits()"><span class="icon">💎</span>+50 Kredi</button>
-    <button class="grid-btn" onclick="randomQuote()"><span class="icon">💭</span>Cadı Sözü</button>
-    <button class="grid-btn" onclick="clearChat()"><span class="icon">🧹</span>Temizle</button>
-    <button class="grid-btn" onclick="toggleGrid()"><span class="icon">🔽</span>Panel</button>
-  </div>
+<!-- Pencereler -->
+<div class="modal" id="mApi"><div class="card">
+  <h3><span>⚙️ API & Karakter</span><span onclick="hideM()">✖</span></h3>
+  <input type="password" id="apiKey" placeholder="AIzaSy... API Anahtarını yapıştır">
+  <label style="font-size:12px;">Avatar Resmi Seç:</label>
+  <input type="file" accept="image/*" onchange="yukleAvt(event)">
+  <button class="btn-main" onclick="kaydetApi()">Kaydet</button>
+</div></div>
 
-  <!-- Yazma Kutusu -->
-  <div class="input-area">
-    <input type="text" id="userInput" placeholder="Echidna'ya bir şey sor veya komut yaz..." onkeypress="if(event.key==='Enter') sendMsg()">
-    <button onclick="sendMsg()">Gönder</button>
-  </div>
+<div class="modal" id="mTr"><div class="card">
+  <h3><span>🌐 İç Çeviri</span><span onclick="hideM()">✖</span></h3>
+  <textarea id="trIn" rows="3" placeholder="Çevrilecek metin..."></textarea>
+  <button class="btn-main" onclick="const v=document.getElementById('trIn').value;hideM();runAI('Şunu Türkçeye veya İngilizceye çevir: '+v)">Çevir</button>
+</div></div>
 
-<script>
-  let credits = parseInt(localStorage.getItem('rezero_credits') || '100');
-  document.getElementById('creditCount').innerText = credits;
+<div class="modal" id="mSr"><div class="card">
+  <h3><span>🔍 Temiz Arama</span><span onclick="hideM()">✖</span></h3>
+  <input type="text" id="srIn" placeholder="Araştırılacak konu...">
+  <button class="btn-main" onclick="const v=document.getElementById('srIn').value;hideM();runAI('Şu konuyu kısa maddelerle özetle: '+v)">Araştır</button>
+</div></div>
 
-  const bubble = document.getElementById('thoughtBubble');
-  const witchIcon = document.getElementById('witchIcon');
-  const chatBox = document.getElementById('chatBox');
+<div class="modal" id="mMs"><div class="card">
+  <h3><span>💬 Hızlı Mesaj</span><span onclick="hideM()">✖</span></h3>
+  <input type="text" id="msIn" placeholder="Mesaj konusu...">
+  <button class="btn-main" onclick="const v=document.getElementById('msIn').value;hideM();runAI('Şu konuda kısa mesaj yaz: '+v)">Yaz</button>
+</div></div>
 
-  function addMessage(text, sender) {
-    const div = document.createElement('div');
-    div.className = 'msg ' + sender;
-    div.innerText = text;
-    chatBox.appendChild(div);
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
+<div class="modal" id="mBg"><div class="card">
+  <h3><span>🎨 Arka Plan</span><span onclick="hideM()">✖</span></h3>
+  <input type="file" accept="image/*" onchange="yukleBg(event)">
+  <button class="btn-sec" onclick="localStorage.removeItem('bg');location.reload()">Sıfırla</button>
+</div></div>
 
-  function sendMsg() {
-    const input = document.getElementById('userInput');
-    const val = input.value.trim();
-    if (!val) return;
+<div class="modal" id="mTl"><div class="card">
+  <h3><span>📞 Tuş Takımı</span><span onclick="hideM()">✖</span></h3>
+  <input type="tel" id="tlIn" placeholder="05XX...">
+  <button class="btn-main" onclick="location.href='tel:'+document.getElementById('tlIn').value">Ara</button>
+</div></div>
 
-    addMessage(val, 'user');
-    input.value = '';
-
-    setTimeout(() => {
-      const reply = "🦋 Echidna: \"" + val + "\" hakkında bilgi topluyorum... Merakın gerçekten takdire şayan.";
-      bubble.innerText = reply;
-      addMessage(reply, 'bot');
-    }, 400);
-  }
-
-  function selectWitch(name) {
-    const data = {
-      echidna: { icon: '🦋', text: 'Echidna: "Dünyadaki tüm bilgilere erişmek için buradayım."' },
-      satella: { icon: '🖤', text: 'Satella: "Seni seviyorum... Seni seviyorum... Seni seviyorum..."' },
-      minerva: { icon: '👊', text: 'Minerva: "Kimsenin yaralanmasına izin vermeyeceğim, gerekirse yumruklarımla iyileştiririm!"' },
-      sekhmet: { icon: '💤', text: 'Sekhmet: "Haaah... Konuşmak bile çok yorucu..."' },
-      typhon: { icon: '⚖️', text: 'Typhon: "Sen kötü birisi misin? Değilsen sorun yok!"' },
-      rem: { icon: '❄️', text: 'Rem: "Rem her zaman senin yanında ve emrinde!"' },
-      emilia: { icon: '🔮', text: 'Emilia: "Birlikte çalışırsak her zorluğun üstesinden gelebiliriz."' }
-    };
-    witchIcon.innerText = data[name].icon;
-    bubble.innerText = data[name].text;
-    addMessage(data[name].text, 'bot');
-  }
-
-  function changeBg(type) {
-    if (type === 'rezero') {
-      document.body.style.background = 'linear-gradient(135deg, #12081d 0%, #2d1247 50%, #1a0b2e 100%)';
-      bubble.innerText = '🌌 Re:Zero Cadı Çay Bahçesi arka planı aktif.';
-    } else if (type === 'akame') {
-      document.body.style.background = 'linear-gradient(135deg, #1f0505 0%, #691010 50%, #0f0f0f 100%)';
-      bubble.innerText = '⚔️ Akame ga Kill kızıl gece arka planı aktif.';
-    }
-  }
-
-  function teaParty() {
-    bubble.innerText = '🍵 Echidna sana özel bir fincan cadı çayı ikram etti! (+10 Kredi)';
-    credits += 10;
-    updateCredits();
-    addMessage('🍵 Çay partisi başlatıldı.', 'bot');
-  }
-
-  function returnByDeath() {
-    bubble.innerText = '💀 Zaman geri sarıldı! Kayıt noktasına geri döndün.';
-    addMessage('💀 [Ölerek Dönüş] aktif edildi.', 'bot');
-  }
-
-  function addCredits() {
-    credits += 50;
-    updateCredits();
-    bubble.innerText = '💎 +50 Kredi eklendi! Güncel bakiyen: ' + credits;
-  }
-
-  function updateCredits() {
-    localStorage.setItem('rezero_credits', credits);
-    document.getElementById('creditCount').innerText = credits;
-  }
-
-  function randomQuote() {
-    const quotes = [
+<div class="modal" id="mRh"><div class="card">
+  <h3><span>📒 Rehberim</span><span onclick="hideM()">✖</span></h3>
+  <div id="rhList" style="max-height:110px;overflow-y:auto;font-size:12px;"></div>
+  <input type="text" id="rhAd" placeholder="İsim">
+  <input type="tel" id="rhNo" placeholder="Numara">
