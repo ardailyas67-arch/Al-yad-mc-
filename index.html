@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Aslan Anime Asistan - Re:Zero Modu</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #12081d 0%, #2d1247 50%, #1a0b2e 100%);
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: background 0.5s ease;
+  }
+
+  /* Üst Bilgi Çubuğu */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: rgba(0, 0, 0, 0.45);
+    border-bottom: 1px solid rgba(184, 107, 255, 0.3);
+    font-size: 13px;
+  }
+
+  .badge {
+    background: rgba(184, 107, 255, 0.25);
+    border: 1px solid #b86bff;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+  }
+
+  /* Karakter ve Düşünce Balonu Alanı */
+  .character-area {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .witch-avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #c084fc 100%);
+    border: 2px solid #e9d5ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    box-shadow: 0 0 15px rgba(192, 132, 252, 0.6);
+    flex-shrink: 0;
+  }
+
+  .thought-bubble {
+    background: #ffffff;
+    color: #1a0b2e;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    position: relative;
+    flex: 1;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Sohbet Geçmişi */
+  .chat-box {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .msg {
+    max-width: 82%;
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .msg.bot {
+    background: rgba(168, 85, 247, 0.25);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    align-self: flex-start;
+  }
+
+  .msg.user {
+    background: #7e22ce;
+    align-self: flex-end;
+  }
+
+  /* 5x4 (20 Tuşlu) Re:Zero Kontrol Paneli */
+  .control-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 10px;
+    background: rgba(15, 8, 25, 0.85);
+    border-top: 1px solid rgba(184, 107, 255, 0.3);
+  }
+
+  .grid-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(192, 132, 252, 0.25);
+    color: #fff;
+    padding: 8px 2px;
+    border-radius: 10px;
+    font-size: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+
+  .grid-btn:active {
+    background: #9333ea;
+    transform: scale(0.95);
+  }
+
+  .grid-btn span.icon {
+    font-size: 16px;
+  }
+
+  /* Mesaj Yazma Alanı */
+  .input-area {
+    display: flex;
+    padding: 8px 10px;
+    gap: 8px;
+    background: #0d0617;
+  }
+
+  .input-area input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 20px;
+    border: 1px solid #6b21a8;
+    background: #1a0d2e;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .input-area button {
+    background: #9333ea;
+    color: #fff;
+    border: none;
+    padding: 0 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Üst Çubuk -->
+  <div class="top-bar">
+    <span>🦋 <b>Re:Zero Modu</b></span>
+    <span class="badge">💎 Kredi: <span id="creditCount">100</span></span>
+  </div>
+
+  <!-- Cadı Karakter ve Düşünce Balonu -->
+  <div class="character-area">
+    <div class="witch-avatar" id="witchIcon">🦋</div>
+    <div class="thought-bubble" id="thoughtBubble">
+      "Açgözlülük Cadısı Echidna huzurunda... Çay partime hoş geldin. Bugün hangi bilgiyi arzuluyorsun?"
+    </div>
+  </div>
+
+  <!-- Sohbet Alanı -->
+  <div class="chat-box" id="chatBox">
+    <div class="msg bot">🦋 Sistem hazır. Aşağıdaki 5x4 Re:Zero tuşlarını kullanabilir veya bana doğrudan yazabilirsin.</div>
+  </div>
+
+  <!-- 5x4 (20 Tuşlu) Kontrol Paneli -->
+  <div class="control-grid">
+    <!-- Satır 1: Cadılar -->
+    <button class="grid-btn" onclick="selectWitch('echidna')"><span class="icon">🦋</span>Echidna</button>
+    <button class="grid-btn" onclick="selectWitch('satella')"><span class="icon">🖤</span>Satella</button>
+    <button class="grid-btn" onclick="selectWitch('minerva')"><span class="icon">👊</span>Minerva</button>
+    <button class="grid-btn" onclick="selectWitch('sekhmet')"><span class="icon">💤</span>Sekhmet</button>
+    <button class="grid-btn" onclick="selectWitch('typhon')"><span class="icon">⚖️</span>Typhon</button>
+
+    <!-- Satır 2: Karakterler & Modlar -->
+    <button class="grid-btn" onclick="selectWitch('rem')"><span class="icon">❄️</span>Rem</button>
+    <button class="grid-btn" onclick="selectWitch('emilia')"><span class="icon">🔮</span>Emilia</button>
+    <button class="grid-btn" onclick="changeBg('rezero')"><span class="icon">🌌</span>Re:Zero BG</button>
+    <button class="grid-btn" onclick="changeBg('akame')"><span class="icon">⚔️</span>Akame BG</button>
+    <button class="grid-btn" onclick="teaParty()"><span class="icon">🍵</span>Çay Partisi</button>
+
+    <!-- Satır 3: Hızlı Araçlar -->
+    <button class="grid-btn" onclick="window.open('https://wa.me', '_blank')"><span class="icon">💬</span>WhatsApp</button>
+    <button class="grid-btn" onclick="window.open('https://google.com', '_blank')"><span class="icon">🌐</span>Çeviri</button>
+    <button class="grid-btn" onclick="window.open('https://character.ai', '_blank')"><span class="icon">🎭</span>Char.AI</button>
+    <button class="grid-btn" onclick="window.open('https://youtube.com', '_blank')"><span class="icon">▶️</span>YouTube</button>
+    <button class="grid-btn" onclick="window.open('https://google.com', '_blank')"><span class="icon">🔍</span>Google</button>
+
+    <!-- Satır 4: Sistem -->
+    <button class="grid-btn" onclick="returnByDeath()"><span class="icon">💀</span>Ölerek Dön</button>
+    <button class="grid-btn" onclick="addCredits()"><span class="icon">💎</span>+50 Kredi</button>
+    <button class="grid-btn" onclick="randomQuote()"><span class="icon">💭</span>Cadı Sözü</button>
+    <button class="grid-btn" onclick="clearChat()"><span class="icon">🧹</span>Temizle</button>
+    <button class="grid-btn" onclick="toggleGrid()"><span class="icon">🔽</span>Panel</button>
+  </div>
+
+  <!-- Yazma Kutusu -->
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="Echidna'ya bir şey sor veya komut yaz..." onkeypress="if(event.key==='Enter') sendMsg()">
+    <button onclick="sendMsg()">Gönder</button>
+  </div>
+
+<script>
+  let credits = parseInt(localStorage.getItem('rezero_credits') || '100');
+  document.getElementById('creditCount').innerText = credits;
+
+  const bubble = document.getElementById('thoughtBubble');
+  const witchIcon = document.getElementById('witchIcon');
+  const chatBox = document.getElementById('chatBox');
+
+  function addMessage(text, sender) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + sender;
+    div.innerText = text;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function sendMsg() {
+    const input = document.getElementById('userInput');
+    const val = input.value.trim();
+    if (!val) return;
+
+    addMessage(val, 'user');
+    input.value = '';
+
+    setTimeout(() => {
+      const reply = "🦋 Echidna: \"" + val + "\" hakkında bilgi topluyorum... Merakın gerçekten takdire şayan.";
+      bubble.innerText = reply;
+      addMessage(reply, 'bot');
+    }, 400);
+  }
+
+  function selectWitch(name) {
+    const data = {
+      echidna: { icon: '🦋', text: 'Echidna: "Dünyadaki tüm bilgilere erişmek için buradayım."' },
+      satella: { icon: '🖤', text: 'Satella: "Seni seviyorum... Seni seviyorum... Seni seviyorum..."' },
+      minerva: { icon: '👊', text: 'Minerva: "Kimsenin yaralanmasına izin vermeyeceğim, gerekirse yumruklarımla iyileştiririm!"' },
+      sekhmet: { icon: '💤', text: 'Sekhmet: "Haaah... Konuşmak bile çok yorucu..."' },
+      typhon: { icon: '⚖️', text: 'Typhon: "Sen kötü birisi misin? Değilsen sorun yok!"' },
+      rem: { icon: '❄️', text: 'Rem: "Rem her zaman senin yanında ve emrinde!"' },
+      emilia: { icon: '🔮', text: 'Emilia: "Birlikte çalışırsak her zorluğun üstesinden gelebiliriz."' }
+    };
+    witchIcon.innerText = data[name].icon;
+    bubble.innerText = data[name].text;
+    addMessage(data[name].text, 'bot');
+  }
+
+  function changeBg(type) {
+    if (type === 'rezero') {
+      document.body.style.background = 'linear-gradient(135deg, #12081d 0%, #2d1247 50%, #1a0b2e 100%)';
+      bubble.innerText = '🌌 Re:Zero Cadı Çay Bahçesi arka planı aktif.';
+    } else if (type === 'akame') {
+      document.body.style.background = 'linear-gradient(135deg, #1f0505 0%, #691010 50%, #0f0f0f 100%)';
+      bubble.innerText = '⚔️ Akame ga Kill kızıl gece arka planı aktif.';
+    }
+  }
+
+  function teaParty() {
+    bubble.innerText = '🍵 Echidna sana özel bir fincan cadı çayı ikram etti! (+10 Kredi)';
+    credits += 10;
+    updateCredits();
+    addMessage('🍵 Çay partisi başlatıldı.', 'bot');
+  }
+
+  function returnByDeath() {
+    bubble.innerText = '💀 Zaman geri sarıldı! Kayıt noktasına geri döndün.';
+    addMessage('💀 [Ölerek Dönüş] aktif edildi.', 'bot');
+  }
+
+  function addCredits() {
+    credits += 50;
+    updateCredits();
+    bubble.innerText = '💎 +50 Kredi eklendi! Güncel bakiyen: ' + credits;
+  }
+
+  function updateCredits() {
+    localStorage.setItem('rezero_credits', credits);
+    document.getElementById('creditCount').innerText = credits;
+  }
+
+  function randomQuote() {
+    const quotes = [
